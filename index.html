@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voice Workout — Coach Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1915;--card:#14251e;--card2:#182c23;
+  --line:rgba(240,234,215,.13);--line2:rgba(240,234,215,.24);
+  --ink:#f3eede;--mut:#98b1a3;--dim:#6e8a7c;
+  --amber:#f2a748;--coral:#ec6a4e;--mint:#7fd6ae;--sky:#7cc4d8;
+  --disp:'Bricolage Grotesque',sans-serif;--body:'Instrument Sans',sans-serif;--mono:'Spline Sans Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(800px 500px at 85% -5%,rgba(242,167,72,.10),transparent 60%),
+                   radial-gradient(700px 520px at -10% 40%,rgba(127,214,174,.08),transparent 60%);
+  background-attachment:fixed;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+::selection{background:var(--amber);color:#1c130a}
+button{font-family:inherit}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:rgba(12,25,21,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:800;font-size:1rem;letter-spacing:.02em;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.eq{display:flex;gap:2.5px;align-items:flex-end;height:16px}
+.eq i{width:3.5px;border-radius:2px;animation:eq 1.15s ease-in-out infinite}
+.eq i:nth-child(1){background:var(--coral)}.eq i:nth-child(2){background:var(--amber);animation-delay:.18s}
+.eq i:nth-child(3){background:var(--mint);animation-delay:.36s}.eq i:nth-child(4){background:var(--sky);animation-delay:.54s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;padding:5px 10px;border:1px solid var(--line2);border-radius:99px;white-space:nowrap}
+.chip.fire{border-color:rgba(242,167,72,.5);color:var(--amber)}
+.chip.ok{border-color:rgba(127,214,174,.5);color:var(--mint)}
+
+/* coach */
+.coach{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;
+  padding:20px 18px 22px;margin:18px 0 10px;text-align:center;position:relative;overflow:hidden}
+.coach::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(127,214,174,.10),transparent 58%);pointer-events:none}
+.crow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;position:relative}
+.seg{display:flex;border:1px solid var(--line2);border-radius:99px;overflow:hidden}
+.seg button{background:none;border:none;color:var(--mut);font-size:.74rem;font-weight:600;padding:7px 13px;cursor:pointer;transition:.15s}
+.seg button.on{background:var(--amber);color:#221507}
+.tgl{border:1px solid var(--line2);background:none;color:var(--mut);border-radius:99px;padding:7px 13px;font-size:.74rem;font-weight:600;cursor:pointer;transition:.15s}
+.tgl.on{border-color:var(--mint);color:var(--mint);background:rgba(127,214,174,.09)}
+.stage{position:relative;width:min(78vw,268px);height:min(78vw,268px);margin:16px auto 6px}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.ring .trk{stroke:rgba(240,234,215,.09)}
+.ring .prg{stroke:var(--mint);stroke-linecap:round;transition:stroke .3s}
+.disc{position:absolute;inset:30px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:radial-gradient(circle at 38% 30%,rgba(127,214,174,.26),rgba(127,214,174,.04) 70%);
+  border:1px solid rgba(127,214,174,.22);will-change:transform;padding:0 12px}
+.disc .t{font-family:var(--mono);font-weight:700;font-size:2.7rem;line-height:1;font-variant-numeric:tabular-nums}
+.disc .p{font-family:var(--mono);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.cname{font-family:var(--disp);font-weight:800;font-size:1.3rem;margin-top:4px}
+.ccue{color:var(--mut);font-size:.92rem;max-width:36rem;margin:6px auto 0;min-height:2.8em}
+.cnext{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-top:8px}
+.bars{display:flex;gap:3px;margin:14px 0 16px;height:5px}
+.bars i{flex:1;background:rgba(240,234,215,.1);border-radius:99px;overflow:hidden;position:relative;cursor:pointer}
+.bars i b{position:absolute;inset:0 auto 0 0;width:0;background:var(--mint);border-radius:99px;display:block}
+.ctrls{display:flex;gap:10px;align-items:center;justify-content:center}
+.big{background:var(--amber);color:#221507;border:none;border-radius:99px;font-size:1.02rem;font-weight:600;padding:15px 34px;cursor:pointer;transition:.18s;min-width:190px}
+.big:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(242,167,72,.3)}
+.big.run{background:var(--mint);color:#0c231a}
+.ico{background:none;border:1px solid var(--line2);color:var(--ink);border-radius:50%;width:46px;height:46px;font-size:1rem;cursor:pointer;transition:.18s}
+.ico:hover{border-color:var(--amber);color:var(--amber)}
+.vset{display:none;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.vset.show{display:flex}
+.vset select,.vset input{background:rgba(240,234,215,.05);border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:7px 10px;font-family:var(--mono);font-size:.74rem;outline:none;max-width:200px}
+.vset label{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.vset input[type=range]{accent-color:var(--amber);width:110px;padding:0}
+
+/* station dots */
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.dot{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;border:1px solid var(--line2);color:var(--mut);
+  border-radius:99px;padding:6px 11px;cursor:pointer;transition:.15s;background:none}
+.dot:hover{border-color:var(--line2);color:var(--ink)}
+.dot.done{border-color:var(--mint);color:var(--mint);background:rgba(127,214,174,.1)}
+
+/* sections */
+section{padding:34px 0 8px}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sh h2{font-family:var(--disp);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.sh span{font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.sh p{width:100%;color:var(--mut);font-size:.86rem}
+
+/* reference accordions */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:9px;overflow:hidden}
+details[open]{border-color:var(--line2)}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:.95rem}
+summary::-webkit-details-marker{display:none}
+summary .no{font-family:var(--mono);font-size:.68rem;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:7px;padding:4px 7px}
+summary .arw{margin-left:auto;color:var(--dim);transition:.2s;font-size:.8rem}
+details[open] summary .arw{transform:rotate(90deg)}
+.dbody{padding:0 16px 16px}
+.dbody li{list-style:none;position:relative;padding-left:18px;color:var(--mut);font-size:.87rem;margin-bottom:7px}
+.dbody li::before{content:"▸";position:absolute;left:0;color:var(--acc)}
+.dbody li b{color:var(--ink)}
+.mini{margin-top:12px;background:none;border:1px solid var(--line2);color:var(--mut);border-radius:9px;padding:8px 13px;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.15s}
+.mini:hover{border-color:var(--acc);color:var(--acc)}
+
+/* twisters */
+.tw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:9px;display:flex;gap:12px;align-items:center}
+.tw p{font-family:var(--disp);font-weight:600;font-size:1.04rem;line-height:1.3;flex:1}
+.tw small{display:block;font-family:var(--body);font-weight:400;font-size:.76rem;color:var(--dim);margin-top:3px}
+.speakbtn{background:none;border:1px solid var(--line2);color:var(--mut);border-radius:50%;width:40px;height:40px;font-size:.95rem;cursor:pointer;flex-shrink:0;transition:.15s}
+.speakbtn:hover{border-color:var(--coral);color:var(--coral)}
+.metro{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 15px;margin-bottom:12px;flex-wrap:wrap}
+.metro label{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.metro input[type=range]{accent-color:var(--amber);flex:1;min-width:110px}
+.metro .v{font-family:var(--mono);font-weight:700;font-size:.95rem;min-width:62px}
+.beat{width:12px;height:12px;border-radius:50%;background:rgba(240,234,215,.14);transition:.08s}
+.beat.hit{background:var(--amber);box-shadow:0 0 12px rgba(242,167,72,.7);transform:scale(1.3)}
+
+/* water */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-family:var(--disp);font-weight:800;font-size:1.02rem;margin-bottom:3px}
+.card .sub{color:var(--dim);font-size:.78rem;margin-bottom:14px}
+.wrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wrow input{width:80px;background:rgba(240,234,215,.05);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);
+  font-size:1rem;font-weight:700;border-radius:10px;padding:8px;text-align:center;outline:none}
+.wrow input:focus{border-color:var(--sky)}
+.goal{font-family:var(--mono);font-weight:700;font-size:1.7rem;color:var(--sky)}
+.goal small{font-size:.72rem;color:var(--dim);font-weight:400}
+.cups{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.cup{width:34px;height:42px;border:1.5px solid var(--line2);border-radius:5px 5px 10px 10px;cursor:pointer;position:relative;overflow:hidden;transition:.15s}
+.cup:hover{transform:translateY(-3px);border-color:var(--sky)}
+.cup.full{border-color:var(--sky)}
+.cup.full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(124,196,216,.35),rgba(124,196,216,.75))}
+.note{font-family:var(--mono);font-size:.64rem;color:var(--dim);margin-top:12px;letter-spacing:.05em}
+.chk{display:grid;gap:8px}
+.chk button{display:flex;gap:11px;align-items:center;text-align:left;background:rgba(240,234,215,.03);border:1px solid var(--line);
+  border-radius:11px;padding:11px 13px;color:var(--ink);font-size:.85rem;cursor:pointer;transition:.15s;width:100%}
+.chk button:hover{border-color:var(--sky)}
+.chk button.on{border-color:var(--sky);background:rgba(124,196,216,.08)}
+.chk .ck{width:19px;height:19px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:.66rem;color:#0c1915;flex-shrink:0}
+.chk button.on .ck{background:var(--sky);border-color:var(--sky)}
+.chk small{display:block;color:var(--dim);font-size:.71rem}
+
+/* recorder */
+.recbtn{width:76px;height:76px;border-radius:50%;border:none;background:var(--coral);color:#fff;font-size:1.5rem;cursor:pointer;margin:8px auto;display:block;transition:.2s}
+.recbtn.rec{animation:rp 1.3s infinite;background:#ff5330}
+@keyframes rp{0%{box-shadow:0 0 0 0 rgba(255,83,48,.45)}70%{box-shadow:0 0 0 20px rgba(255,83,48,0)}100%{box-shadow:0 0 0 0 rgba(255,83,48,0)}}
+#meter{width:100%;height:42px;border-radius:8px;background:rgba(0,0,0,.2)}
+.tagrow{display:flex;gap:7px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.tagrow select{background:rgba(240,234,215,.05);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:.72rem;border-radius:8px;padding:7px 9px;outline:none}
+.reclist{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto}
+.rec{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;border-radius:6px;padding:3px 7px;text-transform:uppercase}
+.tag.before{background:rgba(236,106,78,.18);color:var(--coral)}
+.tag.after{background:rgba(127,214,174,.14);color:var(--mint)}
+.tag.progress{background:rgba(124,196,216,.12);color:var(--sky)}
+.rec .ri{flex:1;min-width:90px;font-size:.8rem}
+.rec .ri small{display:block;font-family:var(--mono);font-size:.6rem;color:var(--dim)}
+.rec audio{height:32px;max-width:150px}
+.rec a,.rec .del{color:var(--mut);text-decoration:none;font-size:.9rem;padding:3px 6px;cursor:pointer;background:none;border:none}
+
+/* 21 days */
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.mc{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.6rem;color:var(--dim)}
+.mc b{font-size:.85rem}
+.mc.hit{background:rgba(127,214,174,.14);border-color:rgba(127,214,174,.5);color:var(--mint)}
+.mc.today{border-color:var(--amber);color:var(--amber)}
+.mc.mile{border-style:dashed;border-color:var(--coral)}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;text-align:center}
+footer p{font-family:var(--mono);font-size:.63rem;color:var(--dim);letter-spacing:.08em}
+footer .m{font-family:var(--disp);font-weight:600;color:var(--mut);font-size:.9rem;margin-bottom:6px;letter-spacing:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--card2);border:1px solid var(--amber);
+  padding:12px 20px;border-radius:12px;font-size:.85rem;z-index:99;opacity:0;transition:.3s;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap navin">
+  <a class="brand" href="#top"><span class="eq"><i></i><i></i><i></i><i></i></span>VOICE/WORKOUT</a>
+  <div class="chips">
+    <span class="chip" id="dayChip">DAY 1</span>
+    <span class="chip ok" id="doneChip">0/7</span>
+    <span class="chip fire" id="streakChip">🔥 0</span>
+  </div>
+</div></nav>
+
+<div class="wrap" id="top">
+
+<!-- ============ COACH ============ -->
+<div class="coach">
+  <div class="crow">
+    <div class="seg"><button id="mFull" class="on">Full · 11 min</button><button id="mQuick">Quick · 5 min</button></div>
+    <button class="tgl on" id="vTgl">🔊 Voice on</button>
+    <button class="tgl" id="gear" title="Voice settings">⚙</button>
+  </div>
+
+  <div class="stage">
+    <svg class="ring" viewBox="0 0 260 260"><circle class="trk" cx="130" cy="130" r="118"/><circle class="prg" id="prg" cx="130" cy="130" r="118"/></svg>
+    <div class="disc" id="disc"><span class="t" id="tTime">10:55</span><span class="p" id="tPhase">Ready</span></div>
+  </div>
+
+  <div class="cname" id="cName">Belly breathing</div>
+  <p class="ccue" id="cCue">One hand on the stomach. In through the nose 1·2·3 — belly balloons out. Out through the mouth, slow.</p>
+  <div class="cnext" id="cNext">Next · Days on one breath</div>
+
+  <div class="bars" id="bars"></div>
+
+  <div class="ctrls">
+    <button class="ico" id="bPrev" title="Previous">⏮</button>
+    <button class="big" id="bPlay">▶ Start session</button>
+    <button class="ico" id="bNext" title="Skip">⏭</button>
+  </div>
+
+  <div class="vset" id="vset">
+    <label>Voice</label><select id="vSel"></select>
+    <label>Speed</label><input type="range" id="vRate" min="0.7" max="1.3" step="0.05" value="0.95">
+    <button class="tgl" id="vTest">Test</button>
+    <button class="tgl" id="bReset">↺ Reset session</button>
+  </div>
+</div>
+
+<div class="dots" id="dots"></div>
+<p style="text-align:center;font-family:var(--mono);font-size:.62rem;color:var(--dim);letter-spacing:.1em;margin-top:6px">TAP A STATION TO PRACTICE IT ALONE · 5+ DONE = DAY COUNTS</p>
+
+<!-- ============ REFERENCE ============ -->
+<section>
+  <div class="sh"><span>01</span><h2>The seven stations</h2><p>The full method, condensed. Open any card for the details.</p></div>
+
+  <details style="--acc:var(--mint)"><summary><span class="no">01</span>Breathing foundations<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Belly breathing:</b> hand on stomach, inhale nose 1-2-3 → stomach balloons out; exhale mouth → it returns. Shoulders barely move.</li>
+      <li><b>Book exercise:</b> lie down, book on the abdomen — inhale, book rises; exhale, book lowers.</li>
+      <li>At the top of the inhale, say <b>Monday → Sunday</b> on one exhale.</li>
+      <li><b>All day:</b> catch shallow breathing, mouth breathing, held breath — reset to the diaphragm.</li>
+      <button class="mini" data-jump="0">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--sky)"><summary><span class="no">02</span>Muscle release<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Imaginary chewing gum</b> — 7–8 seconds to relax the jaw.</li>
+      <li><b>Yawn-sigh:</b> yawn wide, jaw open, exhale a long "aaah".</li>
+      <li><b>Neck rolls:</b> 3 clockwise, 3 anti-clockwise. <b>Shoulder rolls:</b> back, then forward.</li>
+      <li>Full-body stretch before any voice work.</li>
+      <button class="mini" data-jump="2">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--amber)"><summary><span class="no">03</span>Vocal ignition<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Pop ×6:</b> project each "pop" at a wall from the diaphragm.</li>
+      <li><b>Tongue trill:</b> tongue behind the teeth, vibrate, ride it to the end of the breath.</li>
+      <li><b>Lip trill:</b> same, lips fluttering, stomach pulling in.</li>
+      <li><b>Humming:</b> "Om" on your lowest note, then higher "Oh", then low "Ohh". 2–3 min.</li>
+      <button class="mini" data-jump="4">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--coral)"><summary><span class="no">04</span>Deep resonance<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>"Uh-huh"</b> like agreeing — then extend it.</li>
+      <li>Feel the buzz in the <b>mask</b> and the <b>chest</b>; hand on chest to confirm.</li>
+      <li><b>कॉन्फिडेंस / Confidence</b> — say it deep and clear, no throat squeeze.</li>
+      <button class="mini" data-jump="8">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--amber)"><summary><span class="no">05</span>Articulation<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Pen in mouth:</b> hold it horizontally between the teeth, speak a few sentences, then remove — clarity jumps.</li>
+      <li><b>Twisters:</b> slow first, then fast; with the pen, then without.</li>
+      <button class="mini" data-jump="10">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--mint)"><summary><span class="no">06</span>Strength &amp; stamina<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Count 1→10:</b> 1–6 normal, <b>7·8·9·10 louder with projection</b>, then back to normal.</li>
+      <li>Works lying in the book position, or even while driving.</li>
+      <li><b>Leg-raise variation</b> to load the core. Sustain sounds to build lung power.</li>
+      <li>Diaphragm power — never throat power.</li>
+      <button class="mini" data-jump="11">▶ Practice with voice</button>
+    </div></details>
+
+  <details style="--acc:var(--sky)"><summary><span class="no">07</span>Hydration &amp; care<span class="arw">›</span></summary>
+    <div class="dbody">
+      <li><b>Formula:</b> body weight kg ÷ 30 = litres of plain water daily. Alcohol, caffeine, energy drinks don't count.</li>
+      <li>Gargle before long sessions; jal neti if possible.</li>
+      <li>Warm water with ginger and honey soothes.</li>
+      <li>Nose breathing keeps the cords moist — avoid mouth breathing.</li>
+      <button class="mini" data-jump="12">▶ Practice with voice</button>
+    </div></details>
+</section>
+
+<!-- ============ TWISTERS ============ -->
+<section>
+  <div class="sh"><span>02</span><h2>Twisters + metronome</h2><p>Tap 🔊 to hear it slowly, then match the beat. Pen in, pen out.</p></div>
+  <div class="metro">
+    <label>BPM</label><span class="beat" id="beat"></span>
+    <input type="range" id="bpm" min="40" max="200" value="92"><span class="v" id="bpmv">92</span>
+    <button class="tgl" id="metroBtn">▶ Start</button>
+  </div>
+  <div class="tw"><p>Unique New York, you know you need Unique New York.<small>Smooth "oo/ew" vowels.</small></p><button class="speakbtn" data-say="Unique New York, you know you need Unique New York.">🔊</button></div>
+  <div class="tw"><p>Peter Piper picked a peck of pickled peppers.<small>Crisp popping P's — diaphragm pushes each one.</small></p><button class="speakbtn" data-say="Peter Piper picked a peck of pickled peppers.">🔊</button></div>
+  <div class="tw"><p>Sally sells seashells on the seashore.<small>Clean S sounds — sharp, never hissy.</small></p><button class="speakbtn" data-say="Sally sells seashells on the seashore.">🔊</button></div>
+</section>
+
+<!-- ============ WATER ============ -->
+<section>
+  <div class="sh"><span>03</span><h2>Water &amp; pre-event</h2></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>💧 Daily water</h3><p class="sub">Weight ÷ 30 = litres. One glass = 250 ml. Plain water only.</p>
+      <div class="wrow"><span style="font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:var(--dim)">KG</span>
+        <input type="number" id="weight" min="30" max="200" value="70">
+        <span class="goal" id="goalL">2.3 L <small>/ day</small></span></div>
+      <div class="cups" id="cups"></div>
+      <p class="note" id="cupNote">—</p>
+    </div>
+    <div class="card">
+      <h3>🎙 Before a long session</h3><p class="sub">Podcast, stage, coaching event.</p>
+      <div class="chk" id="chk">
+        <button data-k="warm"><span class="ck">✓</span><span>5-minute warm-up<small>trills, hums, a few pops</small></span></button>
+        <button data-k="water"><span class="ck">✓</span><span>Hydrate<small>room-temp water, sipped slowly</small></span></button>
+        <button data-k="gargle"><span class="ck">✓</span><span>Gargle · jal neti<small>if possible</small></span></button>
+        <button data-k="breath"><span class="ck">✓</span><span>Diaphragmatic breathing<small>prevents vocal fatigue</small></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCKER ============ -->
+<section>
+  <div class="sh"><span>04</span><h2>Before / after locker</h2><p>Record Day 1, record Day 21, play them back to back.</p></div>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <span style="font-family:var(--mono);font-weight:700;font-size:1.4rem" id="recTime">0:00</span>
+      <button class="recbtn" id="recBtn">🎙</button>
+      <p class="sub" id="recStatus" style="margin-bottom:10px">Tap to record</p>
+      <canvas id="meter"></canvas>
+      <div class="tagrow">
+        <select id="recTag"><option value="progress">Progress</option><option value="before">Before</option><option value="after">After</option></select>
+        <button class="tgl" id="beforeBtn">🔴 BEFORE</button><button class="tgl" id="afterBtn">🟢 AFTER</button>
+      </div>
+      <p class="note">🔒 Stays in this tab — use ⭳ to keep a copy.</p>
+    </div>
+    <div class="reclist" id="reclist"><p style="color:var(--dim);font-size:.83rem;padding:16px 2px">No recordings yet. Read Twister 01 at your natural pace…</p></div>
+  </div>
+</section>
+
+<!-- ============ 21 DAYS ============ -->
+<section>
+  <div class="sh"><span>05</span><h2>21 days</h2><p>A cell fills when you finish 5+ stations. Day 1 = BEFORE, Day 21 = AFTER.</p></div>
+  <div class="month" id="month"></div>
+  <p class="note" style="text-align:center">◻ PENDING · ◩ TODAY · ▣ DONE · ┄ MILESTONE</p>
+</section>
+
+</div>
+
+<footer><p class="m">साँस पेट से · आवाज़ दिल से</p><p>BREATHE FROM THE BELLY, SPEAK FROM THE CHEST · DATA STAYS IN THIS BROWSER</p></footer>
+<div id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const keyOf=d=>d.toLocaleDateString('en-CA'),today=()=>keyOf(new Date());
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)};
+
+/* ---------- store ---------- */
+let store;try{store=JSON.parse(localStorage.getItem('vw2'))}catch(e){}
+if(!store||!store.first)store={first:today(),weight:70,days:{},voice:'',rate:.95,von:true};
+const day=()=>{const k=today();return store.days[k]||(store.days[k]={done:[],cups:0,care:[]})};
+const save=()=>localStorage.setItem('vw2',JSON.stringify(store));
+const IDS=['s1','s2','s3','s4','s5','s6','s7'];
+const NAMES={s1:'Breathing',s2:'Release',s3:'Ignition',s4:'Resonance',s5:'Articulation',s6:'Strength',s7:'Care'};
+
+/* ---------- beeps ---------- */
+let AC=null;const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.state==='suspended'&&AC.resume();return AC};
+function beep(f=660,d=.12,g=.05,t=0){try{const c=ac(),o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.value=f;
+v.gain.setValueAtTime(g,c.currentTime+t);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+d);o.connect(v).connect(c.destination);
+o.start(c.currentTime+t);o.stop(c.currentTime+t+d+.03)}catch(e){}}
+const chime=()=>{beep(660,.14,.05);beep(990,.2,.045,.15)};
+
+/* ---------- speech ---------- */
+const SS=window.speechSynthesis;let voices=[],chosen=null,vOn=store.von!==false,rate=store.rate||.95;
+function pickVoice(){const pref=['en-IN','en-GB','en-AU','en-US','en'];
+ for(const p of pref){const v=voices.find(v=>v.lang&&v.lang.replace('_','-').startsWith(p));if(v)return v}return voices[0]||null}
+function loadVoices(){if(!SS)return;voices=SS.getVoices().filter(v=>/^en/i.test(v.lang||''));if(!voices.length)voices=SS.getVoices();
+ const sel=$('#vSel');sel.innerHTML='';voices.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name.slice(0,28)+' · '+v.lang;sel.appendChild(o)});
+ chosen=voices.find(v=>v.name===store.voice)||pickVoice();if(chosen)sel.value=voices.indexOf(chosen)}
+if(SS){loadVoices();SS.onvoiceschanged=loadVoices}
+function say(text,{cut=true,r=null}={}){if(!vOn||!SS||!text)return;try{cut&&SS.cancel();
+ const u=new SpeechSynthesisUtterance(text);if(chosen)u.voice=chosen;u.rate=r||rate;u.pitch=1;SS.speak(u)}catch(e){}}
+$('#vSel').onchange=e=>{chosen=voices[+e.target.value];store.voice=chosen?chosen.name:'';save();say('This is your coach voice.')};
+$('#vRate').value=rate;$('#vRate').oninput=e=>{rate=+e.target.value;store.rate=rate;save()};
+$('#vTest').onclick=()=>say('Breathe in through the nose. And out, slow.');
+$('#gear').onclick=()=>$('#vset').classList.toggle('show');
+$('#vTgl').onclick=e=>{vOn=!vOn;store.von=vOn;save();e.target.classList.toggle('on',vOn);e.target.textContent=vOn?'🔊 Voice on':'🔇 Voice off';if(!vOn&&SS)SS.cancel();else say('Voice coach on.')};
+$('#vTgl').classList.toggle('on',vOn);$('#vTgl').textContent=vOn?'🔊 Voice on':'🔇 Voice off';
+
+/* ---------- session ---------- */
+const STEPS=[
+{st:'s1',n:'Belly breathing',d:90,pacer:[3,1,6],
+ say:'Station one. Belly breathing. One hand on your stomach. Breathe in through the nose — let the belly balloon out. Out through the mouth, slow. Shoulders stay still.',
+ cue:'Hand on the belly. In through the nose 1·2·3 — balloon out. Out through the mouth, slow.'},
+{st:'s1',n:'Days on one breath',d:45,
+ say:'Now, big breath in. On one long exhale, say the days of the week. Monday. Tuesday. Wednesday. Thursday. Friday. Saturday. Sunday.',
+ cue:'Deep breath in, then Monday → Sunday on a single exhale. Keep the stomach pulling in.',
+ ticks:[[24,'Breathe in again — and all seven days on one breath.']]},
+{st:'s2',n:'Jaw release',d:45,
+ say:'Station two. Chew imaginary gum. Big, slow chews — loosen the jaw.',
+ cue:'Chew the imaginary gum 7–8 seconds, then a wide yawn and a long sighed "aaah".',
+ ticks:[[20,'Now a big yawn. Jaw wide open. And sigh it out. Ahhh.']]},
+{st:'s2',n:'Neck & shoulders',d:40,
+ say:'Neck rolls. Three slow circles, clockwise.',
+ cue:'3 neck rolls clockwise, 3 anti-clockwise. Shoulders back, then forward. Body loose.',
+ ticks:[[14,'Now three the other way.'],[27,'Roll the shoulders backward. Then forward. Whole body loose.']]},
+{st:'s3',n:'Pop × 6',d:25,
+ say:'Station three. Six crisp pops at the wall. Push from the diaphragm, not the throat. Pop. Pop. Pop.',
+ cue:'"Pop pop pop pop pop pop" — project each one at the wall.'},
+{st:'s3',n:'Tongue trill',d:30,
+ say:'Tongue trill. Breathe in — and roll the R until the breath runs out.',
+ cue:'Tongue behind the teeth, vibrate fast, ride it to the end of the breath.',
+ ticks:[[15,'Breathe in. And again, longer this time.']]},
+{st:'s3',n:'Lip trill',d:30,
+ say:'Lip trill. Flutter the lips on the exhale. Keep the stomach pulling in.',
+ cue:'Lips fluttering on the exhale, stomach pulling in.',
+ ticks:[[15,'One more. Take it as far as the breath goes.']]},
+{st:'s3',n:'Humming · Om',d:90,
+ say:'Humming. Start Om on your lowest comfortable note. Feel the buzz in your lips and face.',
+ cue:'"Om" low → higher "Oh" → low "Ohh". Wander the pitches.',
+ ticks:[[30,'Take it a little higher. Oh.'],[60,'And sink low again. Low and warm. Bhaa. Om.']]},
+{st:'s4',n:'Uh-huh resonance',d:45,
+ say:'Station four. Say uh-huh, like you are agreeing with someone. Now stretch it out. Hand on your chest — feel it vibrate.',
+ cue:'Extended "uh-huh". Feel the mask and the chest. Hand on chest to confirm.'},
+{st:'s4',n:'Confidence, deep',d:45,
+ say:'Now the word. Confidence. Slow, deep, from the chest. Confidence.',
+ cue:'कॉन्फिडेंस · Confidence — chest resonance, full clarity, no throat squeeze.',
+ ticks:[[22,'Again. Deeper. Confidence.']]},
+{st:'s5',n:'Pen + twisters',d:90,
+ say:'Station five. Pen between the teeth. Slowly: Unique New York, you know you need Unique New York.',
+ cue:'Pen in the teeth. Slow first, then fast. Then take it out and feel the clarity.',
+ ticks:[[30,'Faster now. Peter Piper picked a peck of pickled peppers.'],[62,'Take the pen out. Sally sells seashells on the seashore.']]},
+{st:'s6',n:'Count 1 → 10',d:60,
+ say:'Station six. Count one to six at normal volume — then project seven, eight, nine, ten.',
+ cue:'1–6 normal · 7·8·9·10 loud with projection · back to normal. Diaphragm, not throat.',
+ ticks:[[8,'One'],[10,'Two'],[12,'Three'],[14,'Four'],[16,'Five'],[18,'Six'],[21,'Seven!'],[24,'Eight!'],[27,'Nine!'],[30,'Ten!'],[36,'Back to normal. Once more, from one — your turn.']]},
+{st:'s7',n:'Water & care',d:20,
+ say:'Last one. Drink some plain water. Nose breathing all day. That is your session — well done.',
+ cue:'Plain water now. Nose breathing all day. Gargle before long sessions.'}];
+
+let quick=false,idx=0,el=0,run=null,last=0,fired=new Set(),ph=0,phT=0,finished=false;
+const dur=i=>quick?Math.max(12,Math.round(STEPS[i].d*.5)):STEPS[i].d;
+const total=()=>STEPS.reduce((a,s,i)=>a+dur(i),0);
+const CIRC=2*Math.PI*118;$('#prg').style.strokeDasharray=CIRC;$('#prg').style.strokeDashoffset=CIRC;
+const bars=$('#bars');STEPS.forEach((s,i)=>{const b=document.createElement('i');b.innerHTML='<b></b>';b.title=s.n;b.onclick=()=>goto(i);bars.appendChild(b)});
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+
+function paint(){const s=STEPS[idx],D=dur(idx),left=D-el;
+ $('#cName').textContent=s.n;$('#cCue').textContent=s.cue;
+ $('#cNext').textContent=idx<STEPS.length-1?'Next · '+STEPS[idx+1].n:'Last step · then compare & record';
+ if(!s.pacer||!run){$('#tTime').textContent=fmt(left);$('#tPhase').textContent=run?'Step '+(idx+1)+' / '+STEPS.length:'Ready';
+  $('#prg').style.stroke='var(--mint)';$('#prg').style.strokeDashoffset=CIRC*(1-el/D);if(!run)$('#disc').style.transform='scale(.94)'}
+ [...bars.children].forEach((b,i)=>{const f=i<idx?1:i>idx?0:el/D;b.firstChild.style.width=(f*100)+'%';
+  b.firstChild.style.background=i===idx?'var(--amber)':'var(--mint)'})}
+
+function startStep(i,speak=true){idx=i;el=0;fired.clear();ph=0;phT=0;
+ const s=STEPS[i];if(speak)say(s.say);paint()}
+function tick(){const now=Date.now(),dt=(now-last)/1000;last=now;el+=dt;
+ const s=STEPS[idx],D=dur(idx);
+ (s.ticks||[]).forEach(([t,txt],k)=>{const tt=quick?t*.5:t;if(el>=tt&&!fired.has(k)){fired.add(k);say(txt)}});
+ if(s.pacer){const[i1,h,o]=s.pacer,cyc=[['Inhale · nose',i1,'var(--mint)'],['Hold',h,'var(--sky)'],['Exhale · mouth',o,'var(--amber)']];
+  phT+=dt;let[nm,pd,col]=cyc[ph];
+  if(phT>=pd){ph=(ph+1)%3;phT=0;[nm,pd,col]=cyc[ph];
+   if(ph===0){say('In',{r:1.05})}else if(ph===2){say('And out, slow',{r:.9})}else beep(520,.06,.03)}
+  const pr=phT/pd,sc=ph===0?.72+.28*ease(pr):ph===1?1:1-.28*ease(pr);
+  $('#disc').style.transform='scale('+sc+')';
+  $('#prg').style.stroke=col;$('#prg').style.strokeDashoffset=CIRC*(1-pr);
+  $('#tTime').textContent=Math.ceil(pd-phT);$('#tPhase').textContent=nm;
+  [...bars.children].forEach((b,i)=>{b.firstChild.style.width=(i<idx?100:i>idx?0:el/D*100)+'%'});
+  $('#cName').textContent=s.n;
+ }else paint();
+ if(el>=D){mark(s.st);if(idx<STEPS.length-1){chime();startStep(idx+1)}else finish()}}
+function play(){if(run){pause();return}
+ ac();if(finished){finished=false;startStep(0,false)}
+ last=Date.now();run=setInterval(tick,120);$('#bPlay').textContent='⏸ Pause';$('#bPlay').classList.add('run');
+ say(STEPS[idx].say);wake(true)}
+function pause(){clearInterval(run);run=null;$('#bPlay').textContent='▶ Resume';$('#bPlay').classList.remove('run');SS&&SS.cancel();wake(false);$('#disc').style.transform='scale(.94)'}
+function finish(){pause();finished=true;$('#bPlay').textContent='▶ Start again';
+ IDS.forEach(mark);refresh();chime();say('Session complete. All seven stations done. Same time tomorrow.');
+ $('#tPhase').textContent='Complete';$('#tTime').textContent='✓';toast('🔥 Session complete — all 7 stations checked');}
+function goto(i){const wasRun=!!run;if(wasRun)pause();startStep(Math.max(0,Math.min(STEPS.length-1,i)),false);
+ if(wasRun){last=Date.now();run=setInterval(tick,120);$('#bPlay').textContent='⏸ Pause';$('#bPlay').classList.add('run');say(STEPS[idx].say)}}
+$('#bPlay').onclick=play;$('#bNext').onclick=()=>goto(idx+1);$('#bPrev').onclick=()=>goto(idx-1);
+$('#bReset').onclick=()=>{pause();finished=false;startStep(0,false);$('#bPlay').textContent='▶ Start session'};
+$('#mFull').onclick=()=>{quick=false;$('#mFull').classList.add('on');$('#mQuick').classList.remove('on');paint()};
+$('#mQuick').onclick=()=>{quick=true;$('#mQuick').classList.add('on');$('#mFull').classList.remove('on');paint()};
+
+$$('[data-jump]').forEach(b=>b.onclick=()=>{goto(+b.dataset.jump);document.getElementById('top').scrollIntoView({behavior:'smooth'});if(!run)play()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();play()}});
+let wl=null;async function wake(on){try{if(on&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen')}else if(wl){wl.release();wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake(true)});
+
+/* ---------- station dots ---------- */
+function mark(id){const d=day();if(!d.done.includes(id)){d.done.push(id);save();refresh()}}
+const dots=$('#dots');IDS.forEach(id=>{const b=document.createElement('button');b.className='dot';b.dataset.id=id;
+ b.textContent=NAMES[id];b.onclick=()=>{const d=day(),i=d.done.indexOf(id);i>=0?d.done.splice(i,1):d.done.push(id);save();refresh();
+  if(d.done.length===5)toast('🔥 5 stations — today counts toward your streak');};dots.appendChild(b)});
+
+/* ---------- metronome ---------- */
+let bpm=92,mOn=false,mInt=null,nxt=0;
+$('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmv').textContent=bpm};
+$('#metroBtn').onclick=e=>{mOn=!mOn;e.target.textContent=mOn?'⏸ Stop':'▶ Start';e.target.classList.toggle('on',mOn);
+ if(mOn){ac();nxt=AC.currentTime+.06;mInt=setInterval(()=>{while(nxt<AC.currentTime+.12){const t=nxt;beep(1050,.04,.045,t-AC.currentTime);
+  setTimeout(()=>{$('#beat').classList.add('hit');setTimeout(()=>$('#beat').classList.remove('hit'),100)},Math.max(0,(t-AC.currentTime)*1000));nxt+=60/bpm}},30)}
+ else clearInterval(mInt)};
+
+$$('.speakbtn').forEach(b=>b.onclick=()=>say(b.dataset.say,{r:.72}));
+
+/* ---------- water ---------- */
+const wIn=$('#weight');wIn.value=store.weight;
+const goalL=()=>store.weight/30,nCups=()=>Math.ceil(goalL()*4);
+function renderWater(){$('#goalL').innerHTML=goalL().toFixed(1)+' L <small>/ day</small>';
+ const c=$('#cups');c.innerHTML='';const d=day();
+ for(let i=1;i<=nCups();i++){const e=document.createElement('div');e.className='cup'+(i<=d.cups?' full':'');
+  e.onclick=()=>{d.cups=d.cups===i?i-1:i;save();renderWater();if(d.cups===nCups())toast('💧 Hydration goal reached')};c.appendChild(e)}
+ $('#cupNote').textContent=d.cups+' / '+nCups()+' glasses · '+(d.cups*.25).toFixed(2)+' L · plain water only'}
+wIn.onchange=()=>{store.weight=Math.min(200,Math.max(30,+wIn.value||70));wIn.value=store.weight;save();renderWater()};
+
+$$('#chk button').forEach(b=>b.onclick=()=>{const d=day(),i=d.care.indexOf(b.dataset.k);i>=0?d.care.splice(i,1):d.care.push(b.dataset.k);save();renderCare()});
+function renderCare(){const d=day();$$('#chk button').forEach(b=>b.classList.toggle('on',d.care.includes(b.dataset.k)))}
+
+/* ---------- meta + 21 days ---------- */
+const hit=k=>store.days[k]&&store.days[k].done.length>=5;
+function streak(){let n=0,d=new Date();if(!hit(keyOf(d)))d.setDate(d.getDate()-1);
+ while(hit(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
+const dayNum=()=>Math.max(1,Math.round((new Date()-new Date(store.first+'T00:00:00'))/864e5)+1);
+function refresh(){const d=day();
+
+ $$('.dot').forEach(b=>b.classList.toggle('done',d.done.includes(b.dataset.id)));
+ $('#doneChip').textContent=d.done.length+'/7';$('#streakChip').textContent='🔥 '+streak();$('#dayChip').textContent='DAY '+dayNum();
+ renderWater();renderCare();
+ const m=$('#month');m.innerHTML='';const f=new Date(store.first+'T00:00:00');
+ for(let i=0;i<21;i++){const dt=new Date(f);dt.setDate(dt.getDate()+i);const k=keyOf(dt);const c=document.createElement('div');
+  c.className='mc'+(hit(k)?' hit':'')+(k===today()?' today':'')+((i===0||i===20)?' mile':'');
+  c.innerHTML='<b>'+(i+1)+'</b>'+dt.getDate()+'/'+(dt.getMonth()+1);
+  c.title=i===0?'Record your BEFORE':i===20?'Record your AFTER':'Day '+(i+1);m.appendChild(c)}}
+
+/* ---------- recorder ---------- */
+let mr=null,chunks=[],strm=null,an=null,raf=null,rt=null,t0=0,cnt=0;
+const mtr=$('#meter'),mx=mtr.getContext('2d');
+const sizeM=()=>{mtr.width=mtr.clientWidth*2;mtr.height=84};sizeM();addEventListener('resize',sizeM);
+function drawM(){if(!an)return;const dta=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(dta);
+ mx.clearRect(0,0,mtr.width,mtr.height);const n=26,w=mtr.width/n;
+ for(let i=0;i<n;i++){const v=dta[Math.floor(i*dta.length/n)]/255,h=Math.max(3,v*mtr.height);
+  mx.fillStyle='rgba(236,106,78,'+(.35+v*.65)+')';mx.fillRect(i*w+2,(mtr.height-h)/2,w-4,h)}raf=requestAnimationFrame(drawM)}
+async function startRec(tag){if(tag)$('#recTag').value=tag;if(mr){mr.state!=='inactive'&&mr.stop();return}
+ try{strm=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('#recStatus').textContent='🚫 Allow microphone access';return}
+ ac();const src=AC.createMediaStreamSource(strm);an=AC.createAnalyser();an.fftSize=128;src.connect(an);
+ chunks=[];mr=new MediaRecorder(strm);mr.ondataavailable=e=>chunks.push(e.data);
+ mr.onstop=()=>{add(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));clean()};
+ mr.start();t0=Date.now();drawM();rt=setInterval(()=>$('#recTime').textContent=fmt((Date.now()-t0)/1000),200);
+ $('#recBtn').classList.add('rec');$('#recBtn').textContent='⏹';$('#recStatus').textContent='Recording… tap to stop'}
+function clean(){strm&&strm.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);clearInterval(rt);an=null;mr=null;
+ mx.clearRect(0,0,mtr.width,mtr.height);$('#recBtn').classList.remove('rec');$('#recBtn').textContent='🎙';
+ $('#recTime').textContent='0:00';$('#recStatus').textContent='Tap to record'}
+function add(blob){cnt++;const url=URL.createObjectURL(blob),tag=$('#recTag').value,L=$('#reclist');
+ if(L.querySelector('p'))L.innerHTML='';
+ const d=document.createElement('div');d.className='rec';const now=new Date();
+ d.innerHTML='<span class="tag '+tag+'">'+tag+'</span><div class="ri"><b>Note '+String(cnt).padStart(2,'0')+'</b><small>'+
+  now.toLocaleDateString('en',{day:'numeric',month:'short'})+' · Day '+dayNum()+'</small></div>'+
+  '<audio controls src="'+url+'"></audio><a href="'+url+'" download="voice-'+cnt+'.webm">⭳</a><button class="del">✕</button>';
+ d.querySelector('.del').onclick=()=>{URL.revokeObjectURL(url);d.remove();if(!L.children.length)L.innerHTML='<p style="color:var(--dim);font-size:.83rem;padding:16px 2px">No recordings yet.</p>'};
+ L.prepend(d);chime();if(tag==='before')toast('🔴 BEFORE saved — revisit on Day 21');if(tag==='after')toast('🟢 AFTER saved — play both back to back');}
+$('#recBtn').onclick=()=>startRec();$('#beforeBtn').onclick=()=>startRec('before');$('#afterBtn').onclick=()=>startRec('after');
+
+startStep(0,false);$('#tTime').textContent=fmt(total());refresh();
+})();
+</script>
+</body>
+</html>
